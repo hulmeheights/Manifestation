@@ -60,7 +60,7 @@ struct CycleScreen: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 10)
 
-            Text("Chapter \(chapterNumber) · \(store.repsThisChapter) reps and \(store.evidenceThisChapter) \(store.evidenceThisChapter == 1 ? "sign" : "signs") so far")
+            Text("Chapter \(store.chapterNumber) · \(store.repsThisChapter) reps and \(store.evidenceThisChapter) \(store.evidenceThisChapter == 1 ? "sign" : "signs") so far")
                 .font(Ink.small)
                 .foregroundStyle(skin.dim)
                 .multilineTextAlignment(.center)
@@ -71,11 +71,6 @@ struct CycleScreen: View {
     private var tonightName: String {
         if let night = MoonAlmanac.tonight() { return night.title }
         return moon.phase.title
-    }
-
-    private var chapterNumber: Int {
-        let days = Date().timeIntervalSince(store.profile.startedAt) / 86_400
-        return max(1, Int(days / MoonPhase.synodicMonth) + 1)
     }
 
     // MARK: - The month, drawn
@@ -312,16 +307,46 @@ struct CycleScreen: View {
         }
     }
 
+    /// When this chapter ends, in words. The answer to "when do chapters
+    /// change", which the app was assuming you already knew.
+    private var chapterClock: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Chapter \(store.chapterNumber) closes \(store.chapterEnd.formatted(.dateTime.weekday(.wide).day().month(.wide)))")
+                .font(Ink.body(15, weight: .semibold))
+                .foregroundStyle(skin.ink)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(store.nightsLeftInChapter == 0
+                 ? "Tonight. Chapter \(store.chapterNumber + 1) opens with it."
+                 : "\(store.nightsLeftInChapter) \(store.nightsLeftInChapter == 1 ? "night" : "nights") away. Nothing is lost when it turns over — the counts below simply start again from zero so you can read the months apart.")
+                .font(Ink.small)
+                .foregroundStyle(skin.dim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(skin.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Space.radius, style: .continuous)
+                .strokeBorder(skin.hairline, lineWidth: 1)
+        )
+        .padding(.vertical, 2)
+    }
+
     // MARK: - Chapters behind you
 
     private var chapters: some View {
         VStack(alignment: .leading, spacing: 10) {
             Eyebrow(text: "Chapters", trailing: "\(store.totalReps) reps in all")
 
-            Text("One chapter per lunation. Nothing here resets and nothing goes down — a line that takes twelve chapters isn't failing, it's twelve chapters of evidence.")
+            Text("A chapter is one lunation. It opens at a new moon and closes at the next, by itself — there's no button, and there's nothing for you to start. Your lines carry straight over; a line that takes twelve chapters isn't failing, it's twelve chapters of evidence.")
                 .font(Ink.small)
                 .foregroundStyle(skin.dim)
                 .fixedSize(horizontal: false, vertical: true)
+
+            chapterClock
 
             let all = store.recentChapters(4)
             let peak = max(1, all.map(\.reps).max() ?? 1)
@@ -518,12 +543,30 @@ struct ProofScreen: View {
     @Environment(ManifestStore.self) private var store
     @Environment(\.skin) private var skin
 
+    /// Set by the tab shell when you arrive here from "Past sessions" on the
+    /// See screen, so you land on the sessions rather than at the top of a
+    /// long list of evidence.
+    @Binding var jumpToSessions: Bool
+
     @State private var composing = false
     @State private var reading = false
     @State private var editing: EvidenceEntry?
     @State private var editingSession: ScriptEntry?
 
     var body: some View {
+        ScrollViewReader { proxy in
+            scroll
+                .onChange(of: jumpToSessions) { _, wants in
+                    guard wants else { return }
+                    withAnimation(.easeOut(duration: 0.35)) {
+                        proxy.scrollTo("sessions", anchor: .top)
+                    }
+                    jumpToSessions = false
+                }
+        }
+    }
+
+    private var scroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
@@ -600,6 +643,7 @@ struct ProofScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 Eyebrow(text: "Sessions", trailing: "\(store.scripts.count)")
                     .padding(.top, Space.section)
+                    .id("sessions")
 
                 Text("Every visualisation you've finished, how long you held it, and whatever you wrote afterwards.")
                     .font(Ink.small)

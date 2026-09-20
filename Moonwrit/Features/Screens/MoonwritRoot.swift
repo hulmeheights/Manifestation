@@ -43,6 +43,7 @@ struct MoonwritRoot: View {
 
     @State private var tab: MoonwritTab = .today
     @State private var ritual: RitualLaunch?
+    @State private var jumpToSessions = false
 
     private var skin: Skin { store.skin }
 
@@ -54,10 +55,13 @@ struct MoonwritRoot: View {
                 Group {
                     switch tab {
                     case .today:    TodayScreen(launch: $ritual)
-                    case .see:      PictureScreen(goToProof: { tab = .evidence })
+                    case .see:      PictureScreen(goToProof: {
+                                        jumpToSessions = true
+                                        tab = .evidence
+                                    })
                     case .become:   BecomeScreen()
                     case .cycle:    CycleScreen()
-                    case .evidence: ProofScreen()
+                    case .evidence: ProofScreen(jumpToSessions: $jumpToSessions)
                     case .you:      YouScreen()
                     }
                 }

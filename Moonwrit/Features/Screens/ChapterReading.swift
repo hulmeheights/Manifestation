@@ -95,7 +95,7 @@ struct ChapterReading: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .navigationTitle("Chapter \(chapterNumber)")
+            .navigationTitle("Chapter \(store.chapterNumber)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -106,17 +106,17 @@ struct ChapterReading: View {
         .skin(store.skin)
     }
 
-    private var chapterNumber: Int {
-        let days = Date().timeIntervalSince(store.profile.startedAt) / 86_400
-        return max(1, Int(days / MoonPhase.synodicMonth) + 1)
-    }
-
     private var subtitle: String {
         let days = max(1, Int(Date().timeIntervalSince(start) / 86_400))
+        let left = store.nightsLeftInChapter
+        let closingNote = left == 0
+            ? "It closes tonight, at the new moon, and the next one opens with it."
+            : "It closes at the new moon in \(left) \(left == 1 ? "night" : "nights"), and the next one opens on its own."
+
         if entries.isEmpty {
-            return "\(days) \(days == 1 ? "day" : "days") into this chapter."
+            return "\(days) \(days == 1 ? "day" : "days") into this chapter. \(closingNote)"
         }
-        return "\(days) \(days == 1 ? "day" : "days") into this chapter, and \(entries.count) \(entries.count == 1 ? "thing has" : "things have") arrived. Read them in one go — that's the point of doing it this way."
+        return "\(days) \(days == 1 ? "day" : "days") into this chapter, and \(entries.count) \(entries.count == 1 ? "thing has" : "things have") arrived. Read them in one go — that's the point of doing it this way. \(closingNote)"
     }
 
     private var closing: String {

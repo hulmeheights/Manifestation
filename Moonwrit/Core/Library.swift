@@ -288,6 +288,11 @@ enum Library {
 
     static let guide: [Card] = [
         Card(
+            question: "When does a chapter change?",
+            answer: "At every new moon, on its own. There is no button.",
+            detail: "A chapter is one lunation \u{2014} it opens at a new moon and closes at the next one, about twenty-nine and a half days later, whether you open the app or not. You do not start one and you cannot end one early. Nothing resets when it turns over: your lines carry straight across, the reps you have held stay held, and every piece of evidence stays in the pile. The only thing that starts again from zero is the count for that chapter, so that you can read one month apart from another. The Cycle screen tells you which chapter you are in and the date the next one opens."
+        ),
+        Card(
             question: "Is writing it enough on its own?",
             answer: "No, and the app would be lying if it said otherwise.",
             detail: "Writing the line trains the sentence. It does not train the person. That is what the Become tab is for \u{2014} you take the character you are claiming to be, pull them apart into things you could actually do today, and do one. The line is the claim; the acts are what make the claim true. Do only the first and you end up with a very well-rehearsed sentence about somebody who does not exist yet."

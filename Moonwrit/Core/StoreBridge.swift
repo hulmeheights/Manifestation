@@ -25,7 +25,27 @@ extension ManifestStore {
     // as they take — nothing resets, this is only a way of reading the work
     // back in months rather than days.
 
+    /// A chapter is one lunation: it opens at a new moon and closes at the
+    /// next one, on its own. There is no button, and there is nothing to
+    /// start — the moon does it whether you open the app or not.
     var chapterStart: Date { moon.cycleStart }
+
+    /// The new moon this chapter ends on, which is also the one the next
+    /// chapter begins on.
+    var chapterEnd: Date { moon.cycleEnd }
+
+    var nightsLeftInChapter: Int {
+        max(0, Int((chapterEnd.timeIntervalSinceNow / 86_400).rounded(.up)))
+    }
+
+    /// Which chapter you're in, counted in new moons since you started rather
+    /// than in calendar months. Defined once, here, so the number on the Cycle
+    /// screen and the number on the read-back can't disagree.
+    var chapterNumber: Int {
+        let firstStart = MoonPhase.moment(profile.startedAt).cycleStart
+        let elapsed = chapterStart.timeIntervalSince(firstStart) / 86_400
+        return max(1, Int((elapsed / MoonPhase.synodicMonth).rounded()) + 1)
+    }
 
     var repsThisChapter: Int {
         let start = chapterStart

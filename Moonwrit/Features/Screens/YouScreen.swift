@@ -726,7 +726,7 @@ struct GuideScreen: View {
                             .foregroundStyle(skin.ink)
                             .padding(.top, 8)
 
-                        Text("Eleven questions, answered honestly. Come back whenever.")
+                        Text("Twelve questions, answered honestly. Come back whenever.")
                             .font(Ink.body(15))
                             .foregroundStyle(skin.dim)
                             .padding(.top, 12)

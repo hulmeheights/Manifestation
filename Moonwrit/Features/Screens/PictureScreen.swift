@@ -140,9 +140,23 @@ struct PictureScreen: View {
 
             Button("Begin") { begin() }
                 .buttonStyle(.ink)
+
+            // Reachable before a session, not only after one. You shouldn't
+            // have to finish a new session to get at the old ones.
+            Button(pastSessionsLabel) { goToProof?() }
+                .buttonStyle(.outline)
+                .padding(.top, 10)
                 .padding(.bottom, 22)
+                .disabled(store.scripts.isEmpty)
+                .opacity(store.scripts.isEmpty ? 0.4 : 1)
         }
         .padding(.horizontal, Space.gutter)
+    }
+
+    private var pastSessionsLabel: String {
+        let count = store.scripts.count
+        if count == 0 { return "No past sessions yet" }
+        return "Past sessions (\(count))"
     }
 
     // MARK: - A prompt
